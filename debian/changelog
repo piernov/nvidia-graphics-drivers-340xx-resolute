@@ -1,10 +1,10 @@
-nvidia-graphics-drivers-legacy-173xx (173.14.27-3) UNRELEASED; urgency=low
+nvidia-graphics-drivers-legacy-173xx (173.14.27-3) stable-proposed-updates; urgency=low
 
-  * Security fix.
+  * Security fix (backported from 195.36.31-7).
     Apply upstream patch NVIDIA_kernel-260.19.34-778465.diff to fix
     information leak in the kernel module: kernel memory was returned
     uninitialized to user space.
-  * CVE-2012-0946:
+  * CVE-2012-0946 (backported from 295.40-1):
     Add upstream patch nvidia-blacklist-register-mapping-195.diff:
     Closed a security vulnerability which made it possible for attackers to
     reconfigure GPUs to gain access to arbitrary system memory. For further
@@ -14,7 +14,7 @@ nvidia-graphics-drivers-legacy-173xx (173.14.27-3) UNRELEASED; urgency=low
     on the system.  Also list files remaining from using the nvidia-installer.
     Report status of more related packages.
 
- -- Andreas Beckmann <debian@abeckmann.de>  Fri, 15 Jun 2012 12:33:45 +0200
+ -- Andreas Beckmann <debian@abeckmann.de>  Fri, 15 Jun 2012 13:03:33 +0200
 
 nvidia-graphics-drivers-legacy-173xx (173.14.27-2) unstable; urgency=low
 
