@@ -1,5 +1,9 @@
 nvidia-graphics-drivers-legacy-173xx (173.14.27-3) UNRELEASED; urgency=low
 
+  * Security fix.
+    Apply upstream patch NVIDIA_kernel-260.19.34-778465.diff to fix
+    information leak in the kernel module: kernel memory was returned
+    uninitialized to user space.
   * CVE-2012-0946:
     Add upstream patch nvidia-blacklist-register-mapping-195.diff:
     Closed a security vulnerability which made it possible for attackers to
