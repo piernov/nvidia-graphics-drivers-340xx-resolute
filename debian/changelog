@@ -1,4 +1,4 @@
-nvidia-graphics-drivers (195.36.31-6squeeze2) stable-proposed-updates; urgency=low
+nvidia-graphics-drivers (195.36.31-6squeeze2) stable; urgency=low
 
   * CVE-2012-4225.  (Closes: #684781)
     Add upstream patch nvidia-blacklist-vga-pmu-registers-195.diff:
