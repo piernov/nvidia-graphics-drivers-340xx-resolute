@@ -7,6 +7,7 @@ nvidia-graphics-drivers (295.75-0~bpo60+1) UNRELEASED; urgency=low
       August 1, 2012.  For more details, see:
       http://nvidia.custhelp.com/app/answers/detail/a_id/3140
   * Drop nvidia-blacklist-vga-pmu-registers-195.diff, applied upstream.
+  * Disable patch-3.0-rt-nvidia.patch.
 
  -- Andreas Beckmann <debian@abeckmann.de>  Sun, 09 Sep 2012 03:44:09 +0200
 
