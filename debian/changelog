@@ -1,3 +1,10 @@
+nvidia-graphics-drivers (195.36.31-6squeeze3) UNRELEASED; urgency=low
+
+  * linux3.patch: Backport trivial patch from 275.09.04-1 to fix module build
+    on linux 3.x.  (Closes: #691007)
+
+ -- Andreas Beckmann <debian@abeckmann.de>  Sat, 20 Oct 2012 13:36:20 +0200
+
 nvidia-graphics-drivers (195.36.31-6squeeze2) stable; urgency=low
 
   * CVE-2012-4225.  (Closes: #684781)
