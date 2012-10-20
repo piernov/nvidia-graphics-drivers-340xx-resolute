@@ -1,8 +1,11 @@
 nvidia-graphics-drivers (195.36.31-6squeeze3) UNRELEASED; urgency=low
 
   * linux3.patch: Backport trivial patch from 275.09.04-1 to fix module build
-    on linux 3.x.  (Closes: #691007)
+    on kernel 3.x.  (Closes: #691007)
   * conftest.h: Backport check for generated/autoconf.h from 260.19.21-1.
+  * no-smp_lock.patch: Backport patch from 195.36.31-91 to remove the
+    superfluous inclusion of linux/smp_lock.h which will disappear in
+    kernel 2.6.39-rc4. (kernel_locked is not used anywhere.)
 
  -- Andreas Beckmann <debian@abeckmann.de>  Sat, 20 Oct 2012 13:36:20 +0200
 
