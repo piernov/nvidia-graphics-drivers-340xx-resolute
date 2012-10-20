@@ -2,6 +2,7 @@ nvidia-graphics-drivers (195.36.31-6squeeze3) UNRELEASED; urgency=low
 
   * linux3.patch: Backport trivial patch from 275.09.04-1 to fix module build
     on linux 3.x.  (Closes: #691007)
+  * conftest.h: Backport check for generated/autoconf.h from 260.19.21-1.
 
  -- Andreas Beckmann <debian@abeckmann.de>  Sat, 20 Oct 2012 13:36:20 +0200
 
