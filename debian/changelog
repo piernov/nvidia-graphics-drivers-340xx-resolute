@@ -1,3 +1,9 @@
+nvidia-graphics-drivers-legacy-71xx (71.86.15-4+rm) UNRELEASED; urgency=low
+
+  * R.I.P.  (cf: #708338)
+
+ -- Andreas Beckmann <anbe@debian.org>  Thu, 23 May 2013 11:04:24 +0200
+
 nvidia-graphics-drivers-legacy-71xx (71.86.15-4) unstable; urgency=low
 
   * Revert the following changes from 71.86.15-3:
