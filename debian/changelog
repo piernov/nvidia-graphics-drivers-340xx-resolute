@@ -1,4 +1,4 @@
-nvidia-graphics-drivers-legacy-173xx (173.14.27-3) stable-proposed-updates; urgency=low
+nvidia-graphics-drivers-legacy-173xx (173.14.27-3) squeeze-UNRELEASED; urgency=low
 
   * Security fix (backported from 195.36.31-7).
     Apply upstream patch NVIDIA_kernel-260.19.34-778465.diff to fix
