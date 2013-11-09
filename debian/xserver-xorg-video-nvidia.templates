@@ -1,6 +1,6 @@
 Template: nvidia/unsupported-legacy-96xx
 Type: error
-_Description: NVIDIA legacy 96xx driver is no longer supported.
+_Description: NVIDIA legacy 96xx driver is no longer supported
  NVIDIA Corporation has not updated the legacy 96xx driver to support
  current X servers, so this driver is no longer usable. For graphics
  adapters that are not supported by a newer NVIDIA driver generation,
