@@ -23,8 +23,8 @@ msgstr ""
 #. Type: error
 #. Description
 #: ../xserver-xorg-video-nvidia.templates:1001
-msgid "NVIDIA legacy 96xx driver is no longer supported."
-msgstr "Der veraltete NVIDIA-96xx-Treiber wird nicht mehr unterstützt."
+msgid "NVIDIA legacy 96xx driver is no longer supported"
+msgstr "Der veraltete NVIDIA-96xx-Treiber wird nicht mehr unterstützt"
 
 #. Type: error
 #. Description
