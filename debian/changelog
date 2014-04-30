@@ -4,6 +4,7 @@ nvidia-graphics-drivers-legacy-96xx (96.43.23-50) UNRELEASED; urgency=low
   * Upload to unstable.
 
   [ Debconf translations ]
+  * Polish (pl): Michał Kułach              (Closes: #745893)
   * Russian (ru): Yuri Kozlov               (Closes: #745817)
 
  -- Andreas Beckmann <anbe@debian.org>  Sat, 07 Dec 2013 20:45:18 +0100
