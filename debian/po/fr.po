@@ -3,14 +3,14 @@
 # This file is distributed under the same license as the nvidia-graphics-drivers-legacy-97xx package.
 #
 # Julien Patriarca <patriarca@gmail.com>, 2012.
-# Christian Perrier <bubulle@debian.org>, 2012.
+# Christian Perrier <bubulle@debian.org>, 2012, 2014.
 msgid ""
 msgstr ""
 "Project-Id-Version: nvidia-graphics-drivers-legacy-97xx\n"
 "Report-Msgid-Bugs-To: nvidia-graphics-drivers-legacy-96xx@packages.debian."
 "org\n"
 "POT-Creation-Date: 2013-10-17 11:39+0200\n"
-"PO-Revision-Date: 2012-08-03 08:53+0200\n"
+"PO-Revision-Date: 2014-04-23 19:27+0200\n"
 "Last-Translator: Christian Perrier <bubulle@debian.org>\n"
 "Language-Team: French <debian-l10n-french@lists.debian.org>\n"
 "Language: fr\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"X-Generator: Lokalize 1.4\n"
+"X-Generator: Lokalize 1.5\n"
 
 #. Type: error
 #. Description
@@ -44,7 +44,6 @@ msgstr ""
 #. Type: error
 #. Description
 #: ../xserver-xorg-video-nvidia.templates:1001
-#, fuzzy
 #| msgid ""
 #| "To switch to the Nouveau driver, please uninstall all NVIDIA driver "
 #| "packages, remove all NVIDIA-specific configuration from /etc/X11/xorg."
@@ -55,10 +54,9 @@ msgid ""
 "remove all NVIDIA-specific configuration from /etc/X11/xorg.conf (and xorg."
 "conf.d/)."
 msgstr ""
-"Pour utiliser ce pilote, veuillez désinstaller tous les paquets de pilotes "
-"NVIDIA, supprimer toutes les configurations de /etc/X11/xorg.conf (et xorg."
-"conf.d/) ayant trait à NVIDIA, et *purger* le paquet nvidia-kernel-common, "
-"car le supprimer simplement ne suffit pas."
+"Pour utiliser le pilote Nouveau, veuillez désinstaller tous les paquets de "
+"pilotes NVIDIA et supprimer toutes les configurations de /etc/X11/xorg.conf "
+"(et xorg.conf.d/) ayant trait à NVIDIA."
 
 #. Type: error
 #. Description
@@ -67,3 +65,5 @@ msgid ""
 "The Nouveau driver (xserver-xorg-video-nouveau) should work without needing "
 "any specific xorg.conf settings."
 msgstr ""
+"Le pilote Nouveau (xserver-xorg-video-nouveau) devrait fonctionner sans "
+"requérir de réglages spécifiques dans la configuration de X.Org."
