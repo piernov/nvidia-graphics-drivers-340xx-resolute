@@ -1,14 +1,14 @@
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the nvidia-graphics-drivers-legacy-96xx package.
 #
-# Yuri Kozlov <yuray@komyakino.ru>, 2012.
+# Yuri Kozlov <yuray@komyakino.ru>, 2012, 2014.
 msgid ""
 msgstr ""
-"Project-Id-Version: nvidia-graphics-drivers-legacy-96xx 96.43.20-6\n"
+"Project-Id-Version: nvidia-graphics-drivers-legacy-96xx 96.43.23-50\n"
 "Report-Msgid-Bugs-To: nvidia-graphics-drivers-legacy-96xx@packages.debian."
 "org\n"
 "POT-Creation-Date: 2013-10-17 11:39+0200\n"
-"PO-Revision-Date: 2012-07-19 21:18+0400\n"
+"PO-Revision-Date: 2014-04-25 18:04+0400\n"
 "Last-Translator: Yuri Kozlov <yuray@komyakino.ru>\n"
 "Language-Team: Russian <debian-l10n-russian@lists.debian.org>\n"
 "Language: ru\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n"
 "%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
-"X-Generator: Lokalize 1.4\n"
+"X-Generator: Lokalize 1.5\n"
 
 #. Type: error
 #. Description
@@ -42,7 +42,6 @@ msgstr ""
 #. Type: error
 #. Description
 #: ../xserver-xorg-video-nvidia.templates:1001
-#, fuzzy
 #| msgid ""
 #| "To switch to the Nouveau driver, please uninstall all NVIDIA driver "
 #| "packages, remove all NVIDIA-specific configuration from /etc/X11/xorg."
@@ -54,9 +53,8 @@ msgid ""
 "conf.d/)."
 msgstr ""
 "Чтобы начать использовать драйвер Nouveau, удалите все пакеты с драйверами "
-"NVIDIA, все специальные настройки NVIDIA из файла /etc/X11/xorg.conf (и xorg."
-"conf.d/) и *вычистите* пакет nvidia-kernel-common — простого удаления "
-"недостаточно."
+"NVIDIA и все специальные настройки NVIDIA из файла /etc/X11/xorg.conf (и xorg."
+"conf.d/)."
 
 #. Type: error
 #. Description
@@ -65,3 +63,6 @@ msgid ""
 "The Nouveau driver (xserver-xorg-video-nouveau) should work without needing "
 "any specific xorg.conf settings."
 msgstr ""
+"Драйвер Nouveau (xserver-xorg-video-nouveau) должен заработать без "
+"дополнительных настроек в xorg.conf."
+
