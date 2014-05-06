@@ -5,6 +5,7 @@ nvidia-graphics-drivers-legacy-96xx (96.43.23-50) UNRELEASED; urgency=low
 
   [ Debconf translations ]
   * French (pl): Christian Perrier          (Closes: #746222)
+  * German (de): Erik Pfannenstein          (Closes: #746704)
   * Polish (pl): Michał Kułach              (Closes: #745893)
   * Russian (ru): Yuri Kozlov               (Closes: #745817)
 

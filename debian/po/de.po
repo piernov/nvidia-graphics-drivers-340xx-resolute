@@ -4,21 +4,22 @@
 # This file is distributed under the same license as the
 # nvidia-graphics-drivers-legacy-96xx package.
 # Martin Eberhard Schauer <Martin.E.Schauer@gmx.de>, 2012.
+# Erik Pfannenstein <debianignatz@gmx.de>, 2014.
 msgid ""
 msgstr ""
 "Project-Id-Version: nvidia-graphics-drivers-legacy-96xx\n"
 "Report-Msgid-Bugs-To: nvidia-graphics-drivers-legacy-96xx@packages.debian."
 "org\n"
 "POT-Creation-Date: 2013-10-17 11:39+0200\n"
-"PO-Revision-Date: 2012-07-18 20:07+0200\n"
-"Last-Translator: Martin Eberhard Schauer <Martin.E.Schauer@gmx.de>\n"
-"Language-Team: German <debian-l10n-german@lists.debian.org>\n"
+"PO-Revision-Date: 2014-05-02 17:17+0200\n"
+"Last-Translator: Erik Pfannenstein <debianignatz@gmx.de>\n"
+"Language-Team: de <debian-l10n-german@lists.debian.org>\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Lokalize 1.0\n"
-"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Virtaal 0.7.1\n"
 
 #. Type: error
 #. Description
@@ -35,31 +36,23 @@ msgid ""
 "are not supported by a newer NVIDIA driver generation, the best option is to "
 "use the free Nouveau driver."
 msgstr ""
-"NVIDIA Corporation hat den alten 96xx-Treiber nicht für die Unterstützung "
-"aktueller X-Server angepasst und damit unbenutzbar gemacht. Für "
-"Grafikkarten, die nicht von einer neueren Generation der NVIDIA-Treiber "
+"Die NVIDIA Corporation hat den alten 96xx-Treiber nicht für die "
+"Unterstützung aktueller X-Server angepasst und damit unbenutzbar gemacht. "
+"Für Grafikkarten, die nicht von einer neueren Generation der NVIDIA-Treiber "
 "unterstützt werden, ist die beste Option die Verwendung des freien Nouveau-"
 "Treibers."
 
 #. Type: error
 #. Description
 #: ../xserver-xorg-video-nvidia.templates:1001
-#, fuzzy
-#| msgid ""
-#| "To switch to the Nouveau driver, please uninstall all NVIDIA driver "
-#| "packages, remove all NVIDIA-specific configuration from /etc/X11/xorg."
-#| "conf (and xorg.conf.d/), and *purge* the nvidia-kernel-common package - "
-#| "just removing it is insufficient."
 msgid ""
 "To switch to the Nouveau driver, uninstall all NVIDIA driver packages and "
 "remove all NVIDIA-specific configuration from /etc/X11/xorg.conf (and xorg."
 "conf.d/)."
 msgstr ""
-"Um zum Nouveau-Treiber zu wechseln, deinstallieren Sie bitte alle NVIDIA-"
-"Treiberpakete, entfernen Sie sowohl die gesamte NVIDIA-"
-"spezifischeKonfiguration aus /etc/X11/xorg.conf (und xorg.conf.d/) als auch "
-"das Paket nvidia-kernel-common *vollständig* (purge). Es reicht nicht, das "
-"Paket nur zu entfernen (remove)."
+"Um zum Nouveau-Treiber zu wechseln, deinstallieren Sie alle NVIDIA-"
+"Treiberpakete und entfernen die gesamte NVIDIA-spezifische Konfiguration aus "
+"der /etc/X11/xorg.conf (und xorg.conf.d/)."
 
 #. Type: error
 #. Description
@@ -68,3 +61,5 @@ msgid ""
 "The Nouveau driver (xserver-xorg-video-nouveau) should work without needing "
 "any specific xorg.conf settings."
 msgstr ""
+"Der Nouveau-Treiber (xerver-xorg-video-nouveau) sollte ohne besondere xorg"
+".conf-Einstellungen funktionieren."
