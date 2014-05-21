@@ -9,6 +9,7 @@ nvidia-graphics-drivers-legacy-96xx (96.43.23-50) UNRELEASED; urgency=low
   * Polish (pl): Michał Kułach              (Closes: #745893)
   * Portuguese (pt): Miguel Figueiredo      (Closes: #746948)
   * Russian (ru): Yuri Kozlov               (Closes: #745817)
+  * Spanish (es): Camaleón                  (Closes: #747758)
 
  -- Andreas Beckmann <anbe@debian.org>  Sat, 07 Dec 2013 20:45:18 +0100
 
