@@ -1,0 +1,60 @@
+#!/bin/sh
+set -e
+#set -x
+
+self=$(readlink -f $0)
+
+test -n "$1" && test ! -e "$1" || exit 0
+
+mkdir "$1"
+cd "$1"
+
+remotesvn=svn://svn.debian.org/svn/pkg-nvidia
+localsvn=file://$(readlink -f ../pkg-nvidia)
+sourcepkg=nvidia-graphics-drivers
+
+git svn init ${localsvn}/packages/${sourcepkg} --stdlayout
+
+git config --add svn-remote.svn.fetch "packages/${sourcepkg}/branches/upstream/current:refs/remotes/origin/upstream-current"
+git config --add svn-remote.svn.tags "packages/${sourcepkg}/branches/upstream/*:refs/remotes/origin/tags/upstream/*"
+
+git config --add svn-remote.svn.fetch "packages/${sourcepkg}-legacy/trunk:refs/remotes/origin/trunk-legacy"
+git config --add svn-remote.svn.branches "packages/${sourcepkg}-legacy/branches/*:refs/remotes/origin/branches-legacy/*"
+git config --add svn-remote.svn.tags "packages/${sourcepkg}-legacy/tags/*:refs/remotes/origin/tags/71xx/*"
+
+# r322
+git config --add svn-remote.svn.fetch "packages/${sourcepkg}/tags/100.14.19-1/trunk:refs/remotes/origin/tags/mistag/100.14.19-1"
+
+for legacy in 71 96 173 304 340 390; do
+	git config --add svn-remote.svn.fetch "packages/${sourcepkg}-legacy-${legacy}xx/trunk:refs/remotes/origin/trunk-${legacy}xx"
+	git config --add svn-remote.svn.branches "packages/${sourcepkg}-legacy-${legacy}xx/branches/*:refs/remotes/origin/branches-${legacy}xx/*"
+	git config --add svn-remote.svn.tags "packages/${sourcepkg}-legacy-${legacy}xx/tags/*:refs/remotes/origin/tags/${legacy}xx/*"
+done
+
+git config svn.findcopiesharder 1
+git config svn.authorsfile .git/authors
+git config user.name "$DEBFULLNAME"
+git config user.email "$DEBEMAIL"
+
+cat - > .git/authors << EOF
+anbe-guest = Andreas Beckmann <debian@abeckmann.de>
+anbe = Andreas Beckmann <anbe@debian.org>
+rra = Russ Allbery <rra@debian.org>
+rdonald = Randall Donald <rdonald@debian.org>
+ceros-guest = Andres Mejia <mcitadel@gmail.com>
+vcheng = Vincent Cheng <vcheng@debian.org>
+luca.boccassi-guest = Luca Boccassi <luca.boccassi@gmail.com>
+bluca = Luca Boccassi <bluca@debian.org>
+EOF
+
+git svn fetch --no-checkout
+
+git repack -d
+
+git symbolic-ref HEAD refs/heads/from-svn-to-git
+rm -f .git/index
+git clean -fdx
+script=$(basename $0)
+cp -a "$self" "$script"
+git add "$script"
+git commit -m "import the svn repository with git svn"
