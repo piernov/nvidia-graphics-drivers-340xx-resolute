@@ -1,0 +1,144 @@
+#!/bin/sh
+set -e
+#set -x
+
+lib=svn-to-git.utils.sh
+self=$(readlink -f $0)
+selflib=$(dirname $self)/$lib
+. "$selflib"
+
+test -n "$1" || exit 0
+test -d "$1" || exit 0
+test -n "$2" || exit 0
+test ! -d "$2" || exit 0
+
+cp -a "$1" "$2"
+
+# some versions predate SVN
+# snapshot.d.o has at least a few of them
+
+versions="
+1.0.6629+1-2
+1.0.7167-1
+1.0.7174-1
+1.0.7174-2
+1.0.7174-3
+1.0.7174-4
+1.0.7664-1
+1.0.7664-2
+1.0.7667-1
+1.0.7667-3
+1.0.7676-1
+1.0.7676-2
+1.0.8174-1
+1.0.8178-1
+1.0.8178-0bpo1
+1.0.8178-2
+1.0.8178-3
+1.0.8756-1
+1.0.8756-2
+1.0.8756-3
+1.0.8756-4
+1.0.8762-1
+1.0.8762-2
+169.07-2
+275.09-1
+"
+versionslegacy="
+1.0.7174-2
+1.0.7174-3
+1.0.7174-4
+"
+versions96xx="
+96.43.01-2
+"
+
+if [ ! -d snapshot ]; then
+	mkdir snapshot
+	cd snapshot
+
+	for v in $versions
+	do
+		debsnap -v -d . nvidia-graphics-drivers $v
+	done
+
+	for v in $versionslegacy
+	do
+		debsnap -v -d . nvidia-graphics-drivers-legacy $v
+	done
+
+	for v in $versions96xx
+	do
+		debsnap -v -d . nvidia-graphics-drivers-legacy-96xx $v
+	done
+	cd ..
+fi
+snapshot=$(readlink -f snapshot)
+
+if [ ! -d snapshot-git ]; then
+	mkdir snapshot-git
+	cd snapshot-git
+	git init .
+	git config user.name "$DEBFULLNAME"
+	git config user.email "$DEBEMAIL"
+
+	import_a_dsc()
+	{
+		local dsc=$1
+		shift
+		git authorcommitteremaildate-from-dsc $dsc \
+		gbp import-dsc \
+			--create-missing-branches \
+			--debian-branch=snapshot \
+			--no-pristine-tar \
+			"$@" \
+			$dsc
+	}
+
+	for v in $versionslegacy
+	do
+		dsc=$snapshot/nvidia-graphics-drivers-legacy_${v}.dsc
+		import_a_dsc $dsc --debian-tag="71xx/debsnap/%(version)s"
+	done
+
+	for v in $versions96xx
+	do
+		dsc=$snapshot/nvidia-graphics-drivers-legacy-96xx_${v}.dsc
+		import_a_dsc $dsc --debian-tag="96xx/debsnap/%(version)s"
+	done
+
+	for v in $versions
+	do
+		dsc=$snapshot/nvidia-graphics-drivers_${v}.dsc
+		import_a_dsc $dsc --debian-tag="debsnap/%(version)s"
+	done
+
+	git branch -d upstream
+	git tag -d $(git tag --list 'upstream/*')
+	git filter-branch --index-filter 'git rm --cached --ignore-unmatch "*.run"' --msg-filter 'sed 2,\$d' --tag-name-filter cat --prune-empty -- --all
+	cd ..
+fi
+
+cd "$2"
+
+git fetch ../snapshot-git snapshot:snapshot --tags
+
+# get rid of the empty upstream parent
+git tag empty 71xx/debsnap/1.0.7174-2^
+reparent 71xx/debsnap/1.0.7174-2
+reparent 96xx/debsnap/96.43.01-2
+reparent debsnap/1.0.6629+1-2
+for tag in $(git tag --list "debsnap/*-1")
+do
+	remove_parent $tag empty
+done
+remove_parent debsnap/169.07-2 empty
+reparent debsnap/1.0.8178-2 debsnap/1.0.8178-1
+git tag -d empty
+
+git checkout from-svn-to-git
+script=$(basename $0)
+cp -a "$self" "$script"
+cp -a "$selflib" "$lib"
+git add "$script" "$lib"
+git commit -m "import from snapshot.debian.org"
