@@ -1,0 +1,265 @@
+#!/bin/sh
+set -e
+#set -x
+
+lib=svn-to-git.utils.sh
+self=$(readlink -f $0)
+selflib=$(dirname $self)/$lib
+. "$selflib"
+
+test -n "$1" || exit 0
+test -d "$1" || exit 0
+test -n "$2" || exit 0
+test ! -d "$2" || exit 0
+
+cp -a "$1" "$2"
+
+cd "$2"
+
+remote_branch_to_local_branch origin/trunk trunk
+
+for legacy in 71xx 96xx 173xx 304xx 340xx 390xx
+do
+	remote_branch_to_local_branch origin/trunk-${legacy} ${legacy}/trunk
+	for branch in $(git branch -r --list "origin/branches-${legacy}/*")
+	do
+		remote_branch_to_local_branch $branch ${branch#origin/branches-}-svn
+	done
+done
+for branch in $(git branch -r --list "origin/*-backports")
+do
+	remote_branch_to_local_branch $branch main/${branch#origin/}-svn
+done
+for branch in $(git branch -r --list "origin/[0-9]*")
+do
+	remote_branch_to_local_branch $branch main/${branch#origin/}-svn
+done
+
+remote_branch_to_local_branch origin/trunk-legacy 71xx/legacy-svn
+remote_branch_to_local_branch origin/beta main/beta-svn
+remote_branch_to_local_branch origin/jessie main/jessie-svn
+
+for branch in $(git branch -r) ; do
+	remote_branch_to_local_branch $branch
+done
+
+remotesvn=svn://svn.debian.org/svn/pkg-nvidia
+localsvn=file://$(readlink -f ../pkg-nvidia)
+tmpd=$(mktemp -d -t gfbXXXXXXXX)
+git filter-branch -d "$tmpd/gfb" --tag-name-filter cat --msg-filter "sed s,${localsvn}/packages/,${remotesvn}/packages/," -- --all
+rm -rf "$tmpd"
+git for-each-ref --format="%(refname)" refs/original/ | xargs -r -n 1 git update-ref -d
+
+# tag everything with its svn revision
+tag_svn_revisions
+
+# fixup start of history
+git checkout 71xx/legacy-svn
+git branch -d origin/trunk-legacy@7
+git checkout 71xx/trunk
+git branch -d origin/trunk-71xx@212
+git checkout 96xx/trunk
+git branch -d origin/trunk-96xx@217
+git checkout 173xx/trunk
+git branch -d origin/trunk-173xx@518
+
+delete_empty_tree_branch origin/upstream
+delete_empty_tree_branch origin/upstream-current
+delete_empty_tree_branch origin/tags/upstream/1.0.8762
+delete_empty_tree_branch origin/branches-legacy/upstream
+delete_empty_tree_branch 71xx/upstream-svn
+delete_empty_tree_branch 96xx/upstream-svn
+delete_empty_tree_branch 173xx/upstream-svn
+
+git tag import/1.0.8762-2 r4
+delete_empty_tree_parent import/1.0.8762-2
+git tag import/1.0.7174-4 r9
+delete_empty_tree_parent import/1.0.7174-4
+git tag import/1.0.7185-1 r214
+delete_empty_tree_parent import/1.0.7185-1
+git tag import/1.0.9631-1 r219
+delete_empty_tree_parent import/1.0.9631-1
+git tag import/173.14.15-1 r520
+delete_empty_tree_parent import/173.14.15-1
+
+# fixup messed up tags
+git checkout origin/tags/1.0.8776-1
+git tag bad/1.0.8776-1
+git reset --hard r118
+
+git checkout origin/tags/71xx/71.86.15-2
+git tag bad/71xx/71.86.15-2
+git reset --hard r2832
+
+git checkout origin/tags/100.14.19-1
+git tag bad/100.14.19-1
+add_parent origin/tags/mistag/100.14.19-1 r320
+git reset --hard origin/tags/mistag/100.14.19-1
+git branch -d origin/tags/mistag/100.14.19-1
+
+# tagged wrong commit, fixed below
+git tag bad/195.36.24-1 r884
+reparent r884 r883
+
+# tagged wrong commit, fixed below
+git tag bad/195.36.24-2 r935
+reparent r935 r933
+
+git checkout trunk
+
+# fixup tag predecessors
+reparent r1109 r1108
+reparent r1131 r1130
+reparent r1138 r1137
+reparent r1591 r1590
+reparent r1751 r1750
+reparent r4820 r4819
+reparent r4841 r4840
+reparent r4847 r4846
+reparent r5567 r5566
+reparent r6827 r6826
+
+# fixup branch predecessors
+reparent r151 r148
+
+# exclude tarball commit
+git tag bad/tarball r4809^
+reparent r4809 r4785
+
+# exclude misplaced and reverted commits
+git tag bad/wrongbranch r7132
+replace_parent r7156 r7132 r7132^^
+add_parent r7133 r7132^
+
+git tag bad/dummychangelog r3947^
+reparent r3947 r3947^^
+
+git tag bad/dummychangelog2 r6539
+replace_parent r6564 r6539 r6539^
+
+git tag bad/not-for-346xx r5360^
+reparent r5360 r5355
+
+# get pre-releases commits and tags out of mainline
+git tag bad/anbe r1743^
+reparent r1743 r1743^^^
+
+git tag bad/anbe-173xx r1766^
+reparent r1766 r1766^^^
+
+git tag bad/anbe-96xx r1861^
+reparent r1861 r1861^^^
+
+# incorrectly recorded merges
+replace_parent r5818 r5807 r5817
+replace_parent r6359 r6357 r6358
+
+# tag the fixed up commmit
+tag_from_commit debsvn/190.42-2 origin/tags/190.42-2^ origin/tags/190.42-2
+add_parent r650 debsvn/190.42-2
+git branch -d origin/tags/190.42-2
+tag_from_commit debsvn/190.53-1 origin/tags/190.53-1^ origin/tags/190.53-1
+add_parent r692 debsvn/190.53-1
+git branch -d origin/tags/190.53-1
+
+for legacy in 71xx 96xx 173xx 304xx 340xx 390xx
+do
+	for t in $(git branch --list "origin/tags/$legacy/*")
+	do
+		ts=$(basename "$t")
+		tg=$(echo "$ts" | sed 's/%7E/_/g; s/:/%/g')
+		svntag2gittag origin/tags/$legacy/$ts $legacy/debsvn/$tg
+	done
+done
+
+for t in $(git branch --list "origin/tags/*")
+do
+	ts=$(basename "$t")
+	tg=$(echo "$ts" | sed 's/%7E/_/g; s/:/%/g')
+	svntag2gittag origin/tags/$ts debsvn/$tg
+done
+
+# the tag was on an older commit
+copy_tag debsvn/195.36.24-1 debsvn/195.36.24-1 debsvn/195.36.24-1^
+copy_tag debsvn/195.36.24-2 debsvn/195.36.24-2 debsvn/195.36.24-2^
+
+# misspellings
+sed_commit_message r341 s/mutliarch/multiarch/
+sed_commit_message r340 s/mutliarch/multiarch/
+sed_commit_message r566 s/pateches/patches/
+sed_commit_message r914 '/Jordi Pujol/d'
+sed_commit_message r1096 s/explicitely/explicitly/
+sed_commit_message r1469 's/cd -//'
+sed_commit_message r1609 s/replaces/replaced/
+sed_commit_message r2256 s/uload/upload/
+sed_commit_message r2474 s/^ew/new/
+sed_commit_message r3014 s/3kernel/kernel/
+sed_commit_message r3144 s/dpkg-control/dpkg-gencontrol/
+sed_commit_message r3801 s/patcher/patches/
+sed_commit_message r3993 s/outdatd/outdated/
+sed_commit_message r4037 s/renamable/renameable/
+sed_commit_message r4130 s/pacth/patch/
+#sed_commit_message r4389 s/signsx/signs/
+sed_commit_message r5165 s/conftst/conftest/
+sed_commit_message r5436 s/UNTESTED./UNTESTED/
+sed_commit_message r5913 s/chnagelog/changelog/
+sed_commit_message r6333 s/mergeinfox/mergeinfo/
+sed_commit_message r6385 s/chnages/changes/
+sed_commit_message r6567 s/upstrean/upstream/
+sed_commit_message r7091 s/fromm/from/
+sed_commit_message r7141 's/add  substvar/add ${Version:post-jessie} substvar/'
+sed_commit_message r7202 s/peroblem/problem/
+sed_commit_message r7354 s/numbr/number/
+
+sed_commit_message r8080 s/chnages/changes/
+reparent oldmsg/r8080 newmsg/r8080
+undo_empty_branch_head_commit trunk
+
+git branch -m trunk master
+git branch -m 71xx/trunk 71xx/master
+git branch -m 96xx/trunk 96xx/master
+git branch -m 173xx/trunk 173xx/master
+git branch -m 304xx/trunk 304xx/master
+git branch -m 340xx/trunk 340xx/master
+git branch -m 390xx/trunk 390xx/master
+git branch -m main/195.36.31-squeeze-svn squeeze
+git branch wheezy debsvn/304.131-1
+git branch -m main/304-svn 304
+git branch -m main/304-jessie-svn 304-jessie
+git branch -m main/304-stretch-svn 304-stretch
+git branch jessie debsvn/340.102-1
+git branch -m main/340-svn 340
+git branch -m main/340-stretch-svn 340-stretch
+git branch -m main/384-stretch-svn stretch
+git branch -m main/390-svn 390
+git branch -m main/396-svn 396
+git branch -m main/295-backports-svn squeeze-backports
+git branch -m main/340-wheezy-backports-svn wheezy-backports
+git branch -m main/375-jessie-backports-svn jessie-backports
+git branch -m main/384-stretch-backports-svn stretch-backports-glvndnvidia
+git branch -m main/390-stretch-backports-svn stretch-backports
+git branch -m 96xx/96.43.23-transitional-svn 96xx/transitional
+git branch -m 96xx/wheezy-backports-svn 96xx/wheezy-backports
+git branch -m 173xx/173.14.27-squeeze-svn 173xx/squeeze
+git branch -m 173xx/squeeze-backports-svn 173xx/squeeze-backports
+git branch -m 173xx/wheezy-backports-svn 173xx/wheezy-backports
+git branch -m 304xx/jessie-svn 304xx/jessie
+git branch -m 304xx/wheezy-backports-svn 304xx/wheezy-backports
+git branch -m 304xx/jessie-backports-svn 304xx/jessie-backports
+git branch -m 304xx/stretch-backports-svn 304xx/stretch-backports
+git branch -m 340xx/jessie-backports-svn 340xx/jessie-backports
+git branch -m 340xx/stretch-backports-svn 340xx/stretch-backports
+
+untag_svn_revisions
+
+# apply the grafts
+rewrite_history
+
+git repack -d
+
+git checkout from-svn-to-git
+script=$(basename $0)
+cp -a "$self" "$script"
+cp -a "$selflib" "$lib"
+git add "$script" "$lib"
+git commit -m "cleaning up the imported svn repository"

@@ -25,6 +25,12 @@ parents()
 	git rev-list -n 1 --parents "$1" | awk '{ $1 = ""; print }'
 }
 
+# get the children of a commit
+children()
+{
+	git rev-list --all --not "$1"^@ --children | grep $(git rev-parse "$1") | awk '{ $1 = ""; print }'
+}
+
 # reparent <commit> <new parent>...
 # replaces the old parents
 reparent()
@@ -318,6 +324,30 @@ split_merge()
 	reparent $commit $tag
 }
 
+
+# sed_commit_message <commit> <sed expression>
+sed_commit_message()
+{
+	local commit expression oldhash newhash child
+	commit="$1"
+	expression="$2"
+	oldhash=$(git rev-parse "$commit^{commit}")
+	newhash=$(git cat-file -p "$oldhash" \
+			| sed -e "$expression" \
+			| git hash-object -t commit -w --stdin)
+	if [ "$oldhash" != "$newhash" ]; then
+		git tag "oldmsg/$commit" "$oldhash"
+		git tag "newmsg/$commit" "$newhash"
+		echo "commit $commit message updated: $oldhash => $newhash"
+		for child in $(children $oldhash)
+		do
+			replace_parent $child $oldhash $newhash
+		done
+	else
+		echo "commit $commit message unchanged"
+	fi
+}
+
 ###########################################################################
 ###  Rewriting commits/tags/branches without using git filter-branch    ###
 ###########################################################################
@@ -425,7 +455,7 @@ classify_commit()
 	local psame=0
 	local pother=0
 	local tree=$(git rev-parse "$commit:")
-	local p class
+	local p
 
 	for p in $(parents "$commit")
 	do
@@ -573,7 +603,7 @@ rewrite_history()
 	local tagfilter tmpd
 	tagfilter=${1:-cat}
 	#git rev-list --all --parents > revlist.old
-	tmpd=$(mktemp -d gfbXXXXXXXX)
+	tmpd=$(mktemp -d -t gfbXXXXXXXX)
 	git filter-branch -d "$tmpd/gfb" --tag-name-filter "${tagfilter}" -- --all
 	rm -rf "$tmpd"
 	rm -f .git/info/grafts
