@@ -1,0 +1,432 @@
+#!/bin/sh
+set -e
+#set -x
+
+lib=svn-to-git.utils.sh
+self=$(readlink -f $0)
+selflib=$(dirname $self)/$lib
+. "$selflib"
+
+test -n "$1" || exit 0
+test -d "$1" || exit 0
+test -n "$2" || exit 0
+test ! -d "$2" || exit 0
+
+cp -a "$1" "$2"
+
+cd "$2"
+
+git tag -d bad/71xx/71.86.15-2
+git tag -d bad/1.0.8776-1
+git tag -d bad/100.14.19-1
+git tag -d bad/195.36.24-1
+git tag -d bad/195.36.24-2
+git tag -d bad/not-for-346xx
+git tag -d bad/dummychangelog
+git tag -d bad/dummychangelog2
+git tag -d bad/tarball
+git tag -d bad/wrongbranch
+git tag -d bad/anbe
+git tag -d bad/anbe-173xx
+git tag -d bad/anbe-96xx
+
+git tag -d $(git tag --list "oldmsg/*" "newmsg/*")
+
+# these were not accepted into the archive
+git tag -d 96xx/debsvn/96.43.13-1
+git tag -d debsvn/280.13.really.275.36-1_bpo60+1
+
+# misversioned, never uploaded
+git tag -d debsvn/185.18.31-3
+git tag -d debsvn/384.98-3_bpo9+1_svn
+
+# tag everything with its svn revision
+tag_svn_revisions
+
+# glue snapshot, current and legacy trees together
+add_parent 71xx/debsnap/1.0.7174-2 debsnap/1.0.8178-1
+add_parent import/1.0.7174-4 71xx/debsnap/1.0.7174-4
+
+add_parent import/1.0.7185-1 71xx/debsvn/1.0.7184-3
+
+add_parent import/1.0.9631-1 debsvn/1.0.9631-1
+
+add_parent 96xx/debsnap/96.43.01-2 r326
+replace_parent r370 r326 96xx/debsnap/96.43.01-2
+
+add_parent r521 debsvn/173.14.09-5
+
+add_parent r1538 debsnap/1.0.7174-4
+replace_parent debsnap/1.0.7664-1 debsnap/1.0.7174-4 debsnap/1.0.7174-3
+
+add_parent import/1.0.8762-2 debsnap/1.0.8762-2
+
+reparent debsnap/169.07-2 r353
+git tag bad/169.07-2 debsnap/169.07-2
+move_tag_if_tree_matches debsnap/169.07-2 debsnap/169.07-2^
+
+reparent debsnap/275.09-1 r2068
+git tag bad/275.09-1 debsnap/275.09-1
+move_tag_if_tree_matches debsnap/275.09-1 debsnap/275.09-1^
+undo_empty_branch_head_commit snapshot
+
+git tag -d import/1.0.8762-2
+git tag -d import/1.0.7174-4
+git tag -d import/1.0.7185-1
+git tag -d import/1.0.9631-1
+git tag -d import/173.14.15-1
+
+
+# remove some empty merges
+git tag expectempty/r6401 r6401
+remove_parent r6401 r6397
+git tag expectempty/r7376 r7376
+remove_parent r7376 r7374
+
+
+# drop spurious mergeinfo
+remove_parent r6333 r6332
+remove_parent r6335 r6334
+replace_parent r7418 r7417 r7410
+
+
+# 96.43.13-0.1
+add_parent r1202 r1200
+
+# 195.36.31-6squeeze2, 1.0.8776-4
+add_parent r5207 r192 r3298
+
+
+# beta
+add_parent r1537 r127
+
+# 256.xx
+add_parent r2414 r2413
+add_parent r2416 r2415
+
+# 270-beta
+add_parent r2421 r2419
+
+# 275.xx
+add_parent r2422 r2420
+
+# 280.xx -> 280
+add_parent r2424 r2295
+
+# 280
+add_parent r2502 r2476
+
+# 285, 290
+add_parent r2705 r2682
+
+# 295
+add_parent r2794 r2793
+add_parent r2872 r2820
+
+# 302
+add_parent r3084 r3064
+
+# 304
+add_parent r3281 r3280
+
+# 304.51
+add_parent r3462 r3422
+
+# 304.51 -> 310plus
+add_parent r3482 r3475
+
+# 304-cuda-proxy -> 304.60
+add_parent r3477 r3229
+
+# 304.60 -> 310plus
+add_parent r3482 r3478
+
+# 310plus -> 313
+add_parent r3577 r3573
+
+# 304-jessie
+add_parent r3721 r3567
+add_parent r3722 r3721
+add_parent r3723 r3722
+remove_parent r6386 r3722
+
+# 310
+add_parent r4352 r4351
+
+# 313
+add_parent r4382 r4356
+
+# 319
+add_parent r4402 r4389
+
+# 325 -> 331
+add_parent r4472 r4434
+
+# 331
+add_parent r4684 r4683
+
+# 334, 337
+add_parent r4809 r4790
+
+# 355
+add_parent r6775 r6754
+
+# 358
+add_parent r6783 r6782
+
+# 361
+
+# 364
+add_parent r6859 r6858
+
+# 367
+add_parent r6869 r6868
+
+# 370
+add_parent r7026 r7025
+
+# 375
+
+# 378
+add_parent r7678 r7677
+
+# 381
+add_parent r7685 r7684
+
+# 384
+
+# 387
+add_parent r7901 r7899
+
+# 390
+add_parent r7905 r7904
+
+git checkout squeeze-backports
+
+git branch -d main/squeeze-backports-svn
+undo_empty_branch_head_commit main/295-squeeze-backports-svn
+git branch -d main/295-squeeze-backports-svn
+
+
+git checkout wheezy-backports
+
+prepend_parent r4554 r4326
+prepend_parent r5227 r4781
+
+git branch -d main/304-wheezy-backports-svn
+git branch -d main/319-wheezy-backports-svn
+
+
+git checkout jessie-backports
+
+prepend_parent r6086 r5982
+prepend_parent r6942 r6856
+prepend_parent r7091 r6993
+
+git branch -d main/340-jessie-backports-svn
+git branch -d main/352-jessie-backports-svn
+git branch -d main/367-jessie-backports-svn
+
+
+git checkout stretch-backports
+
+git branch -d main/375-stretch-backports-svn
+
+
+git checkout 71xx/master
+
+add_parent r254 r248
+add_parent r3847 r3145
+
+git branch -d 71xx/legacy-svn
+git branch -d 71xx/lobotomize-svn
+
+
+git checkout 96xx/transitional
+
+add_parent r3311 r3271
+add_parent r4341 r3317
+
+git branch -d 96xx/experimental-svn
+git branch -d 96xx/transitional-svn
+
+
+if ! true ; then
+	classify_svn_revisions
+
+	for tag in $(git tag --list "EM/r*" "PM/r*" | sort -V -t/ -k2)
+	do
+		find_redundant_parent $(basename $tag)
+	done
+	exit 0
+fi
+
+clear_redundant_parent r2416
+clear_redundant_parent r2794
+clear_redundant_parent r3281
+clear_redundant_parent r3722
+clear_redundant_parent r4676
+clear_redundant_parent r5823
+clear_redundant_parent r5865
+clear_redundant_parent r5867
+clear_redundant_parent r5867
+clear_redundant_parent r5867
+clear_redundant_parent r5867
+clear_redundant_parent r5867
+clear_redundant_parent r5869
+clear_redundant_parent r5869
+clear_redundant_parent r5869
+clear_redundant_parent r5869
+clear_redundant_parent r5869
+clear_redundant_parent r5929
+clear_redundant_parent r5931
+clear_redundant_parent r6002
+clear_redundant_parent r6009
+clear_redundant_parent r6029
+clear_redundant_parent r6058
+clear_redundant_parent r6775
+clear_redundant_parent r6776
+clear_redundant_parent r6783
+clear_redundant_parent r6785
+clear_redundant_parent r6789
+clear_redundant_parent r6791
+clear_redundant_parent r6859
+clear_redundant_parent r6859
+clear_redundant_parent r6861
+clear_redundant_parent r6869
+clear_redundant_parent r6876
+clear_redundant_parent r7026
+clear_redundant_parent r7028
+clear_redundant_parent r7034
+clear_redundant_parent r7418
+clear_redundant_parent r7678
+clear_redundant_parent r7680
+clear_redundant_parent r7685
+clear_redundant_parent r7687
+clear_redundant_parent r7693
+clear_redundant_parent r7695
+clear_redundant_parent r7901
+clear_redundant_parent r7901
+clear_redundant_parent r7901
+clear_redundant_parent r7905
+clear_redundant_parent r7906
+clear_redundant_parent r8029
+
+remove_all_svn_empty_parents
+
+git checkout master
+
+for branch in \
+	beta \
+	1.0.8776-etch \
+	173.14.09-lenny \
+	256.xx-experimental \
+	270-beta \
+	275.xx \
+	280.xx \
+	280 \
+	285 \
+	290 \
+	295 \
+	302 \
+	304-wheezy \
+	304.51 \
+	304.60 \
+	304-cuda-proxy \
+	310plus \
+	310 \
+	313 \
+	319 \
+	325 \
+	331 \
+	334 \
+	337 \
+	jessie \
+	343 \
+	346 \
+	349 \
+	352 \
+	355 \
+	358 \
+	361 \
+	364 \
+	367 \
+	370 \
+	375 \
+	378 \
+	381 \
+	384 \
+	387
+do
+	branch="main/${branch}-svn"
+	undo_empty_branch_head_commit ${branch}
+	git branch -d ${branch}
+done
+
+git branch -d snapshot
+
+# tags sitting on empty commits after cleaning up redundant parents
+move_tag_if_tree_matches debsvn/358.16-3 debsvn/358.16-3^
+move_tag_if_tree_matches debsvn/364.19-2 debsvn/364.19-2^
+move_tag_if_tree_matches debsvn/367.44-2 debsvn/367.44-2^
+move_tag_if_tree_matches debsvn/370.28-2 debsvn/370.28-2^
+move_tag_if_tree_matches debsvn/378.13-3 debsvn/378.13-3^
+move_tag_if_tree_matches debsvn/381.22-3 debsvn/381.22-3^
+
+
+if ! true ; then
+	classify_svn_revisions
+
+	for tag in $(git tag --list "EM/r*" "PM/r*" | sort -V -t/ -k2)
+	do
+		find_redundant_parent $(basename $tag)
+	done
+	exit 0
+fi
+
+# unlocked after eliminating empty parents
+clear_redundant_parent r3481
+clear_redundant_parent r6779
+clear_redundant_parent r7133
+
+
+# was a branch head
+sed_commit_message r4389 s/signsx/signs/
+
+# new corrections
+sed_commit_message r4171 s/merge/fold/
+sed_commit_message r4172 s/merge/fold/
+sed_commit_message r5765 s/340.93-2/340.93-3/
+sed_commit_message r5851 's/the we need/that we need/'
+sed_commit_message r6328 s/chanegs/changes/
+sed_commit_message r6399 s/merge/backport/
+
+
+for r in r7876 r8071 r8072 r8073 r8074 r8075 r8079 r8080 r8081 r8082 r8083 r8084
+do
+	git tag H$r $r
+done
+
+untag_svn_revisions
+
+# rename the tags
+for tag in $(git tag --list "*debsnap*" | sort -V)
+do
+	rename_tag "${tag}" "$(echo "${tag}" | sed s/debsnap/debian/)"
+done
+for tag in $(git tag --list "*debsvn*" | sort -V)
+do
+	rename_tag "${tag}" "$(echo "${tag}" | sed s/debsvn/debian/)"
+done
+
+# apply the grafts
+rewrite_history
+
+git repack -d
+
+git checkout from-svn-to-git
+script=$(basename $0)
+cp -a "$self" "$script"
+cp -a "$selflib" "$lib"
+git add "$script" "$lib"
+git commit -m "glueing the branches together"
