@@ -41,7 +41,13 @@ reparent()
 	shift
 	for p in "$@"
 	do
-		g="$g $(git rev-parse $p^{commit})"
+		p="$(git rev-parse $p^{commit})"
+		if [ "$commit" = "$p" ]
+		then
+			echo "Attempting to create self loop on $commit"
+			exit 1
+		fi
+		g="$g $p"
 	done
 	if grep -q ^$commit .git/info/grafts 2>/dev/null
 	then
@@ -234,7 +240,7 @@ rename_tag()
 	from=$1
 	to=$2
 
-	copy_tag "$from" "$to"
+	git update-ref "refs/tags/$to" "$from" ""
 	git tag -d "$from"
 }
 
@@ -604,6 +610,7 @@ rewrite_history()
 	tagfilter=${1:-cat}
 	#git rev-list --all --parents > revlist.old
 	tmpd=$(mktemp -d -t gfbXXXXXXXX)
+	git config advice.graftFileDeprecated false
 	git filter-branch -d "$tmpd/gfb" --tag-name-filter "${tagfilter}" -- --all
 	rm -rf "$tmpd"
 	rm -f .git/info/grafts

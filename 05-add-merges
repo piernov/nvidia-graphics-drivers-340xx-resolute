@@ -1,0 +1,511 @@
+#!/bin/sh
+set -e
+#set -x
+
+lib=svn-to-git.utils.sh
+self=$(readlink -f $0)
+selflib=$(dirname $self)/$lib
+. "$selflib"
+
+test -n "$1" || exit 0
+test -d "$1" || exit 0
+test -n "$2" || exit 0
+test ! -d "$2" || exit 0
+
+cp -a "$1" "$2"
+
+cd "$2"
+
+git config advice.graftFileDeprecated false
+
+git tag -d bad/169.07-2
+git tag -d bad/275.09-1
+
+git tag -d $(git tag --list "oldmsg/*" "newmsg/*")
+git tag -d $(git tag --list "expectempty/*")
+
+git tag -d $(git tag --list "RemovedEP/*" "RemovedEC/*")
+git tag -d $(git tag --list "RemovedRP/*" "RemovedRC/*")
+
+# tag everything with its svn revision
+tag_svn_revisions
+
+# -> beta
+add_parent r119 r106
+
+# -> 256.xx-experimental
+add_parent r1467 r1466
+add_parent r1550 r1546
+add_parent r1602 r1597
+add_parent r1655 r1652
+add_parent r1721 r1720
+add_parent r1736 r1735
+add_parent r1792 r1780
+add_parent r1842 r1841 
+add_parent r1848 r1847
+add_parent r1919 r1918
+add_parent r2338 r2336
+add_parent r2410 r2398
+add_parent r2413 r2398
+
+# -> 270-beta
+add_parent r1808 r1804
+add_parent r1843 r1842
+add_parent r1924 r1922
+add_parent r2036 r2002
+add_parent r2039 r2038
+add_parent r2044 r2043
+add_parent r2340 r2339
+add_parent r2417 r2415
+
+# -> 275.xx
+add_parent r2075 r2074
+add_parent r2111 r2110
+add_parent r2152 r2149
+add_parent r2331 r2330
+add_parent r2341 r2340
+add_parent r2364 r2363
+add_parent r2377 r2376
+add_parent r2390 r2389
+add_parent r2420 r2419
+
+# -> 280
+add_parent r2473 r2462
+
+# -> 285, 290
+add_parent r2558 r2556
+add_parent r2635 r2632
+add_parent r2679 r2677
+
+# -> 295
+add_parent r2817 r2813
+
+# -> 302
+add_parent r2993 r2990
+add_parent r3056 r3046
+
+# -> 304.51
+add_parent r3438 r3427
+
+# 304.60 -> trunk
+add_parent r3539 r3474
+add_parent r3540 r3476
+add_parent r3721 r3477
+add_parent r4284 r3478
+
+# trunk -> 304-jessie
+add_parent r3567 r3564
+
+# 304-wheezy -> trunk
+add_parent r3780 r3778
+add_parent r4634 r4633
+
+# 304 -> trunk
+add_parent r4678 r4677
+add_parent r4714 r4694
+add_parent r4926 r4925
+add_parent r5194 r5193
+add_parent r5198 r5197
+
+# 304 -> 304-wheezy
+add_parent r5214 r5213
+add_parent r5655 r5654
+
+# trunk -> 304-jessie
+add_parent r6387 r4286
+
+# 304.60 -> 310
+add_parent r3563 r3477
+
+# trunk -> 310
+add_parent r3480 r3471
+add_parent r3515 r3508
+add_parent r3559 r3548
+add_parent r3562 r3561
+add_parent r3568 r3564
+add_parent r3609 r3608
+add_parent r3664 r3662
+add_parent r3682 r3681
+add_parent r3817 r3807
+add_parent r3933 r3932
+add_parent r3935 r3934
+add_parent r4054 r4051
+add_parent r4124 r4122
+add_parent r4127 r4126
+add_parent r4136 r4134
+add_parent r4235 r4233
+add_parent r4247 r4246
+add_parent r4351 r4293
+
+# 310 -> 310plus
+add_parent r3517 r3516
+add_parent r3572 r3571
+remove_parent r3577 r3571
+
+# 310 -> 313
+add_parent r3604 r3603
+add_parent r3666 r3665
+add_parent r3684 r3683
+add_parent r3822 r3818
+add_parent r3937 r3936
+add_parent r4056 r4055
+add_parent r4236 r4235
+add_parent r4249 r4247
+add_parent r4355 r4351
+add_parent r4356 r4353
+
+# 313 -> 319
+add_parent r3938 r3937
+add_parent r4057 r4056
+add_parent r4251 r4249
+add_parent r4385 r4383
+
+# 319 -> 325
+add_parent r4069 r4067
+add_parent r4257 r4254
+add_parent r4405 r4403
+add_parent r4421 r4419
+
+# trunk -> 331
+add_parent r4471 r4469
+add_parent r4530 r4529
+add_parent r4640 r4637
+
+# trunk -> 334, 337
+add_parent r4746 r4744
+
+# jessie (340) -> trunk
+add_parent r5182 r5180
+
+# 340 -> trunk
+add_parent r5423 r5421
+add_parent r5449 r5447
+add_parent r5498 r5497
+add_parent r5503 r5501
+add_parent r5533 r5532
+add_parent r5547 r5545
+add_parent r5661 r5659
+
+# 304 -> 340
+add_parent r5492 r5491
+add_parent r5532 r5531
+add_parent r5657 r5655
+add_parent r6376 r6375
+
+# trunk -> 340-stretch
+add_parent r6395 r5969
+
+# trunk -> 343
+add_parent r5093 r5073
+add_parent r5118 r5117
+add_parent r5139 r5138
+add_parent r5167 r5165
+add_parent r5183 r5182
+add_parent r5202 r5199
+add_parent r5278 r5270
+add_parent r5291 r5290
+add_parent r5311 r5310
+add_parent r5680 r5679
+add_parent r5684 r5683
+add_parent r5755 r5750
+add_parent r5816 r5807
+
+# jessie (340) -> 346
+add_parent r5177 r5173
+
+# 343 -> 346
+add_parent r5185 r5184
+add_parent r5294 r5291
+add_parent r5312 r5311
+add_parent r5685 r5684
+add_parent r5756 r5755
+
+# 346 -> 349
+add_parent r5697 r5695
+add_parent r5757 r5756
+
+# 349 -> 352
+add_parent r5699 r5698
+add_parent r5758 r5757
+
+# 352 -> 355
+add_parent r5711 r5709
+add_parent r5761 r5759
+
+# 355 -> 358
+add_parent r5717 r5716
+
+# -> squeeze-backports
+add_parent r3080 r3046
+
+# -> wheezy-backports
+add_parent r4659 r4637
+add_parent r5768 r5307
+add_parent r5769 r5735
+
+# -> jessie-backports
+add_parent r5565 r5548
+
+
+# 173xx -> 173xx/squeeze-backports
+add_parent r3061 r3040
+
+# 173xx -> 173xx/wheezy-backports
+add_parent r4787 r4718
+
+
+# current -> 304xx
+add_parent r4229 r4202
+add_parent r4267 r4266
+add_parent r4288 r4286
+add_parent r4294 r4293
+add_parent r4511 r4469
+add_parent r4512 r4503
+add_parent r4531 r4529
+add_parent r4658 r4637
+add_parent r4932 r4928
+add_parent r4994 r4992
+add_parent r5102 r5073
+add_parent r5113 r5108
+add_parent r5135 r5133
+add_parent r5211 r5199
+add_parent r5220 r5217
+add_parent r5674 r5654
+add_parent r5676 r5659
+add_parent r5727 r5715
+add_parent r5730 r5728
+add_parent r5765 r5753
+add_parent r5778 r5776
+add_parent r5813 r5810
+
+# 304xx/jessie -> 304xx
+add_parent r5764 r5762
+add_parent r5812 r5795
+
+# -> 304xx/wheezy-backports
+add_parent r4602 r4561
+add_parent r4652 r4610
+add_parent r4770 r4698
+add_parent r5144 r5115
+add_parent r5223 r5221
+add_parent r5798 r5678
+add_parent r5799 r5795
+
+# current -> 340xx
+add_parent r5551 r5548
+add_parent r5666 r5664
+add_parent r5752 r5750
+add_parent r5775 r5773
+add_parent r5809 r5807
+
+
+# current -> 173xx
+add_parent r1137 r1096
+add_parent r1203 r1130
+add_parent r1212 r1207
+add_parent r1238 r1237
+add_parent r1242 r1241
+add_parent r1244 r1243
+add_parent r1280 r1279
+add_parent r1298 r1297
+add_parent r1303 r1301
+add_parent r1343 r1342
+add_parent r1375 r1374
+add_parent r1442 r1436
+add_parent r1453 r1452
+add_parent r1465 r1463
+add_parent r1480 r1479
+add_parent r1548 r1546
+add_parent r1617 r1597
+add_parent r1674 r1652
+add_parent r1744 r1735
+add_parent r1851 r1850
+add_parent r1854 r1853
+add_parent r1857 r1856
+add_parent r1997 r1923
+add_parent r2003 r2002
+add_parent r2332 r2330
+add_parent r2382 r2381
+add_parent r2396 r2389
+add_parent r2399 r2398
+add_parent r2427 r2426
+add_parent r2430 r2429
+add_parent r2480 r2462
+add_parent r2578 r2576
+add_parent r2584 r2583
+add_parent r2588 r2587
+add_parent r2736 r2735
+add_parent r2823 r2822
+add_parent r2996 r2990
+add_parent r3002 r2998
+add_parent r3086 r3064
+add_parent r3132 r3130
+add_parent r3389 r3379
+add_parent r3499 r3498
+add_parent r3544 r3542
+add_parent r3550 r3548
+add_parent r3581 r3564
+add_parent r3699 r3681
+add_parent r3803 r3802
+add_parent r3809 r3807
+add_parent r3990 r3989
+add_parent r3996 r3994
+add_parent r4129 r4126
+add_parent r4135 r4134
+add_parent r4155 r4154
+add_parent r4275 r4266
+add_parent r4291 r4286
+add_parent r4295 r4294
+add_parent r4572 r4561
+
+# 173xx -> 96xx
+add_parent r1259 r1244
+add_parent r1281 r1280
+add_parent r1285 r1284
+add_parent r1305 r1304
+add_parent r1344 r1343
+add_parent r1378 r1375
+add_parent r1469 r1465
+add_parent r1482 r1480
+add_parent r1483 r1481
+add_parent r1555 r1554
+add_parent r1756 r1744
+add_parent r1757 r1749
+add_parent r1861 r1860
+add_parent r2333 r2332
+add_parent r2400 r2399
+add_parent r2405 r2404
+add_parent r2431 r2430
+add_parent r2481 r2480
+add_parent r2593 r2591
+add_parent r2826 r2824
+add_parent r3011 r3002
+add_parent r3087 r3086
+add_parent r3396 r3393
+add_parent r3584 r3582
+add_parent r3797 r3699
+add_parent r3843 r3810
+add_parent r4001 r3999
+add_parent r4160 r4159
+add_parent r4280 r4277
+add_parent r4318 r4316
+add_parent r4575 r4573
+
+# 96xx -> 96xx/transitional
+add_parent r4579 r4577
+
+# 96xx -> 71xx
+add_parent r1323 r1305
+add_parent r1345 r1344
+add_parent r1379 r1378
+add_parent r1470 r1469
+add_parent r1484 r1482
+add_parent r1485 r1483
+add_parent r1564 r1557
+add_parent r2334 r2333
+add_parent r2403 r2401
+add_parent r2432 r2431
+add_parent r2483 r2481
+add_parent r2598 r2596
+add_parent r2829 r2827
+add_parent r3103 r3087
+add_parent r3848 r3845
+
+
+if ! true ; then
+	classify_svn_revisions
+
+	for tag in $(git tag --list "EM/r*" "PM/r*" | sort -V -t/ -k2)
+	do
+		find_redundant_parent $(basename $tag)
+	done
+	exit 0
+fi
+
+clear_redundant_parent r2414
+clear_redundant_parent r2421
+clear_redundant_parent r2817
+clear_redundant_parent r3084
+clear_redundant_parent r4352
+clear_redundant_parent r4382
+clear_redundant_parent r4402
+clear_redundant_parent r5214
+clear_redundant_parent r5817
+clear_redundant_parent r5862
+clear_redundant_parent r5866
+clear_redundant_parent r5866
+clear_redundant_parent r5868
+clear_redundant_parent r5869
+clear_redundant_parent r5869
+clear_redundant_parent r5869
+clear_redundant_parent r5874
+clear_redundant_parent r5939
+clear_redundant_parent r5943
+clear_redundant_parent r5943
+clear_redundant_parent r5947
+clear_redundant_parent r5947
+clear_redundant_parent r5947
+clear_redundant_parent r5973
+
+remove_all_svn_empty_parents
+
+move_tag_if_tree_matches debian/304.125-1 debian/304.125-1^
+
+
+if ! true ; then
+	classify_svn_revisions
+
+	for tag in $(git tag --list "EM/r*" "PM/r*" | sort -V -t/ -k2)
+	do
+		find_redundant_parent $(basename $tag)
+	done
+	exit 0
+fi
+
+clear_redundant_parent r2422
+clear_redundant_parent r5655
+clear_redundant_parent r5863
+
+remove_all_svn_empty_parents
+
+move_tag_if_tree_matches debian/304.128-1 debian/304.128-1^
+
+
+if ! true ; then
+	classify_svn_revisions
+
+	for tag in $(git tag --list "EM/r*" "PM/r*" | sort -V -t/ -k2)
+	do
+		find_redundant_parent $(basename $tag)
+	done
+	exit 0
+fi
+
+clear_redundant_parent r5875
+
+remove_all_svn_empty_parents
+
+
+if ! true ; then
+	classify_svn_revisions
+
+	for tag in $(git tag --list "EM/r*" "PM/r*" | sort -V -t/ -k2)
+	do
+		find_redundant_parent $(basename $tag)
+	done
+	exit 0
+fi
+
+untag_svn_revisions
+
+# apply the grafts
+rewrite_history
+
+git repack -d
+
+git checkout from-svn-to-git
+script=$(basename $0)
+cp -a "$self" "$script"
+cp -a "$selflib" "$lib"
+git add "$script" "$lib"
+git commit -m "adding merges predating svn:mergeinfo"
