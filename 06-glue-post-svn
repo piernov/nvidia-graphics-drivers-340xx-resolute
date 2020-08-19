@@ -1,0 +1,86 @@
+#!/bin/sh
+set -e
+#set -x
+
+lib=svn-to-git.utils.sh
+self=$(readlink -f $0)
+selflib=$(dirname $self)/$lib
+. "$selflib"
+
+test -n "$1" || exit 0
+test -d "$1" || exit 0
+test -n "$2" || exit 0
+test ! -d "$2" || exit 0
+
+cp -a "$1" "$2"
+
+cd "$2"
+
+git tag -d $(git tag --list "RemovedEP/*" "RemovedEC/*")
+git tag -d $(git tag --list "RemovedRP/*" "RemovedRC/*")
+
+git tag -d $(git tag --list "Hr*")
+
+# tag everything with its svn revision
+tag_svn_revisions
+
+git remote add postsvn file://$(readlink -f ../ngd-pre1)
+git fetch postsvn
+
+rename_tag debian/304.137-0_deb8u1 304xx/debian/304.137-0_deb8u1
+
+for htag in $(git tag --list "Hr*")
+do
+	tag=${htag#H}
+	if [ $(git rev-parse "${htag}:") = $(git rev-parse "${tag}:") ]; then
+		for c in $(children "${htag}")
+		do
+			replace_parent $c $htag $tag
+		done
+		git tag -d $htag
+	fi
+done
+
+for branch in $(git branch --list -r 'postsvn/*')
+do
+	if [ $(git rev-parse "${branch#postsvn/}:") != $(git rev-parse "${branch}:") ]; then
+		git checkout ${branch#postsvn/}
+		git merge --ff-only $branch
+	fi
+done
+
+git remote rm postsvn
+
+git checkout stretch-backports
+git branch -d stretch-backports-glvndnvidia
+
+for r in r7876 r7884 r8058 r8071 r8072 r8073 r8074 r8075 r8079 r8080 r8081 r8082 r8083 r8084
+do
+	git tag H$r $r
+done
+
+if ! true ; then
+	classify_svn_revisions
+
+	for tag in $(git tag --list "EM/r*" "PM/r*" | sort -V -t/ -k2)
+	do
+		find_redundant_parent $(basename $tag)
+	done
+	exit 0
+fi
+
+untag_svn_revisions
+
+# apply the grafts
+rewrite_history
+
+git repack -d
+
+git checkout from-svn-to-git
+script=$(basename $0)
+cp -a "$self" "$script"
+cp -a "$selflib" "$lib"
+git add "$script" "$lib"
+git commit -m "glue post-svn commits, part 1"
+
+git checkout master
