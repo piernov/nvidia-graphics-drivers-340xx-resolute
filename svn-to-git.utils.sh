@@ -107,6 +107,9 @@ replace_parent()
 	c="$1"
 	f=$(git rev-parse "$2^{commit}")
 	t=$(git rev-parse "$3^{commit}")
+	if [ "$f" = "$t" ]; then
+		return
+	fi
 	local p parents
 	parents=
 	for p in $(parents $c)
@@ -608,6 +611,9 @@ rewrite_history()
 {
 	local tagfilter tmpd
 	tagfilter=${1:-cat}
+	if [ ! -f .git/info/grafts ] && [ "${tagfilter}" = "cat" ]; then
+		return
+	fi
 	#git rev-list --all --parents > revlist.old
 	tmpd=$(mktemp -d -t gfbXXXXXXXX)
 	git config advice.graftFileDeprecated false
