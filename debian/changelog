@@ -3,7 +3,7 @@ nvidia-graphics-drivers (555.58.02-3) experimental; urgency=medium
   * Backport drm_print.h changes from 570.211.01, for_each_*_*_in_state and
     nv_in_hardirq changes from 580.119.02 and vma_flags_set_word and
     dma_map_ops_has_map_phys changes from 580.126.09 to fix kernel module
-    build for Linux 6.19.
+    build for Linux 6.19.  (Closes: #1127615, #1130057)
   * Bump Standards-Version to 4.7.3. No changes needed.
 
  -- Andreas Beckmann <anbe@debian.org>  Fri, 13 Mar 2026 05:47:45 +0100
