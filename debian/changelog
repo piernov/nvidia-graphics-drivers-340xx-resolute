@@ -1,4 +1,4 @@
-nvidia-graphics-drivers-legacy-340xx (340.108-28ubuntu1) UNRELEASED; urgency=medium
+nvidia-graphics-drivers-legacy-340xx (340.108-28ubuntu1) resolute; urgency=medium
 
   * Use versioned module name for modules-load.d
 
